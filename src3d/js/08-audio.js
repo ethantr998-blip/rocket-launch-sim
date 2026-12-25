@@ -98,11 +98,11 @@ function updateAmbience(on, camAlt, wind, night, nearCoast) {
   a.ig.gain.setTargetAtTime(0.012 * night * low, t, 0.8);
 }
 function speak(text) {
-  try { if (SND.muted || !window.speechSynthesis) return; const vs = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang)); if (!vs.length) return; const u = new SpeechSynthesisUtterance(text); u.voice = vs[0]; u.lang = vs[0].lang; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+  try { if (SND.muted || !window.speechSynthesis) return; const vs = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(LANG)); if (!vs.length) return; const u = new SpeechSynthesisUtterance(text); u.voice = vs[0]; u.lang = vs[0].lang; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
 }
 const SND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const SND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
-function paintSnd() { $('#snd').innerHTML = SND.muted ? SND_OFF : SND_ON; $('#snd').title = SND.muted ? 'Bật âm thanh' : 'Tắt âm thanh'; }
+function paintSnd() { $('#snd').innerHTML = SND.muted ? SND_OFF : SND_ON; $('#snd').title = SND.muted ? T('Bật âm thanh', 'Sound on') : T('Tắt âm thanh', 'Sound off'); }
 $('#snd').onclick = () => { SND.muted = !SND.muted; store.set('muted', SND.muted); paintSnd(); if (!SND.muted) { audioInit(); if (SND.ctx && SND.ctx.state === 'suspended') SND.ctx.resume(); } if (SND.master) SND.master.gain.setTargetAtTime(SND.muted ? 0 : 0.9, SND.ctx.currentTime, 0.05); };
 document.addEventListener('pointerdown', () => { if (SND.ctx) { if (SND.ctx.state === 'suspended') SND.ctx.resume(); } else audioInit(); }, {passive: true});
 paintSnd();

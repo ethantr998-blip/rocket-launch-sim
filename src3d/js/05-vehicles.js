@@ -7,7 +7,7 @@ function octaweb(t) { const L = [{type: t, x: 0, z: 0, ring: 'center'}]; ringLay
 const VEHICLES = {
   starship: {
     name: 'Starship', site: 'starbase', fuel: 'CH4',
-    blurb: 'Tên lửa lớn nhất từng bay. 33 Raptor trên Super Heavy, 6 trên Ship. Booster quay về để tháp Mechazilla bắt bằng "đũa".',
+    blurb: T('Tên lửa lớn nhất từng bay. 33 Raptor trên Super Heavy, 6 trên Ship. Booster quay về để tháp Mechazilla bắt bằng "đũa".', 'The largest rocket ever flown. 33 Raptors on Super Heavy, 6 on the Ship. The booster flies back and is caught by the Mechazilla tower arms.'),
     blocks: {
       b3: {name: 'Block 3 · Raptor 3', height: 124.4,
         stages: [
@@ -20,20 +20,20 @@ const VEHICLES = {
           {key: 'ship', name: 'SHIP', len: 52.1, dia: 9, dry: 95000, prop: 1500000, lox: 0.78, layout: shipLayout('R2', 'RV2'), enginePivot: 4.6, kind: 'ship', payloadMax: 60000}
         ]}
     },
-    recoveries: {catch: 'Tháp bắt bằng đũa', expend: 'Bỏ booster xuống biển'},
-    defaultRecovery: 'catch', payload: 20000, payloadName: 'Vệ tinh Starlink V3 (mô phỏng)'
+    recoveries: {catch: T('Tháp bắt bằng đũa', 'Caught by the tower'), expend: T('Bỏ booster xuống biển', 'Drop the booster in the sea')},
+    defaultRecovery: 'catch', payload: 20000, payloadName: T('Vệ tinh Starlink V3 (mô phỏng)', 'Starlink V3 satellites (simulated)')
   },
   falcon9: {
     name: 'Falcon 9', site: 'lc39a', fuel: 'RP-1',
-    blurb: 'Tên lửa tái sử dụng bay nhiều nhất thế giới. 9 Merlin 1D, tầng 1 hạ cánh trên sà lan giữa biển hoặc về bãi.',
+    blurb: T('Tên lửa tái sử dụng bay nhiều nhất thế giới. 9 Merlin 1D, tầng 1 hạ cánh trên sà lan giữa biển hoặc về bãi.', 'The most flown reusable rocket. 9 Merlin 1D engines; the first stage lands on a drone ship at sea or back at the landing zone.'),
     blocks: {
       b5: {name: 'Block 5', height: 70,
         stages: [
-          {key: 'booster', name: 'FALCON 9 · TẦNG 1', len: 41.2, dia: 3.66, dry: 25600, prop: 395700, lox: 0.72, layout: octaweb('M1D'), fins: 4, legs: 4, enginePivot: 2.0, kind: 'f9s1'},
-          {key: 'ship', name: 'TẦNG 2', len: 13.6, dia: 3.66, dry: 4000, prop: 92670, lox: 0.72, layout: [{type: 'MV', x: 0, z: 0, ring: 'center'}], enginePivot: 0.5, kind: 'f9s2', fairing: {len: 13.1, dia: 5.2, mass: 1900}, payloadMax: 17500}
+          {key: 'booster', name: T('FALCON 9 · TẦNG 1', 'FALCON 9 · STAGE 1'), len: 41.2, dia: 3.66, dry: 25600, prop: 395700, lox: 0.72, layout: octaweb('M1D'), fins: 4, legs: 4, enginePivot: 2.0, kind: 'f9s1'},
+          {key: 'ship', name: T('TẦNG 2', 'STAGE 2'), len: 13.6, dia: 3.66, dry: 4000, prop: 92670, lox: 0.72, layout: [{type: 'MV', x: 0, z: 0, ring: 'center'}], enginePivot: 0.5, kind: 'f9s2', fairing: {len: 13.1, dia: 5.2, mass: 1900}, payloadMax: 17500}
         ]}
     },
-    recoveries: {asds: 'Hạ cánh trên sà lan', rtls: 'Quay về bãi LZ', expend: 'Không thu hồi'},
+    recoveries: {asds: T('Hạ cánh trên sà lan', 'Land on the drone ship'), rtls: T('Quay về bãi LZ', 'Return to the landing zone'), expend: T('Không thu hồi', 'Expendable')},
     defaultRecovery: 'asds', payload: 16500, payloadName: 'Starlink V2 Mini × 24'
   }
 };

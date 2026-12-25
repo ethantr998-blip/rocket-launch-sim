@@ -11,7 +11,7 @@ const G = {
   if (!V.recoveries[C.recovery]) C.recovery = V.defaultRecovery; if (!TOD[C.tod]) C.tod = 'day';
 })();
 function saveCfg() { store.set('cfg3d', G.cfg); refreshPanels(); }
-const EV_NAMES = {maxq: 'MAX-Q', meco: 'MECO', hotstage: 'HOT STAGE', sep: 'TÁCH', boostback: 'BOOSTBACK', entry: 'ENTRY', landing: 'LANDING', fairing: 'FAIRING', seco: 'SECO', catch: 'BẮT', landed: 'ĐÁP'};
+const EV_NAMES = {maxq: 'MAX-Q', meco: 'MECO', hotstage: 'HOT STAGE', sep: T('TÁCH', 'SEP'), boostback: 'BOOSTBACK', entry: 'ENTRY', landing: 'LANDING', fairing: 'FAIRING', seco: 'SECO', catch: T('BẮT', 'CATCH'), landed: T('ĐÁP', 'LANDED')};
 /* ---------- site ---------- */
 let siteGroup = null, curSite = null, droneship = null, padLights = [];
 function buildSite(key) {
@@ -53,7 +53,7 @@ function replaceEngine(e) {
   const st = e.stage, i = st.engines.indexOf(e), ne = new Engine(e.type, e.x, e.z, e.ring, e.idx, mulberry(Date.now() & 0xffff));
   ne.stage = st; ne.health = 0.97 + Math.random() * 0.03; ne.flights = 0; ne.tested = true;
   st.engineGroup.remove(e.view.root); st.engineGroup.add(makeEngineView(ne)); st.engines[i] = ne;
-  collectPicks(); G.sel = ne; toast(`Đã lắp ${ne.serial} thay cho ${e.serial}`, 'good'); planSoon();
+  collectPicks(); G.sel = ne; toast(T(`Đã lắp ${ne.serial} thay cho ${e.serial}`, `${ne.serial} installed instead of ${e.serial}`), 'good'); planSoon();
 }
 function selectEngine(e) { G.sel = e; G.engStage = G.veh.stages.indexOf(e.stage); refreshPanels(); }
 /* ---------- planning ---------- */
@@ -104,13 +104,13 @@ function startCountdown() {
   G.trailLines = {}; f.bodies.forEach(addBodyToScene);
   G.man = {thr: 0.6, tilt: 0};
   setStep('launch'); setFlying(true); buildCtrls(); resetCam();
-  callout('ĐẾM NGƯỢC', VEHICLES[C.vehicle].name + ' · ' + SITEINFO[VEHICLES[C.vehicle].site].name);
+  callout(T('ĐẾM NGƯỢC', 'COUNTDOWN'), VEHICLES[C.vehicle].name + ' · ' + SITEINFO[VEHICLES[C.vehicle].site].name);
 }
 function addBodyToScene(b) {
   if (b.inScene) return; b.inScene = true; scene.add(b.group);
   if (!b.deb && G.trailLines) { const col = b.id === 'upper' ? 0x6cd4e8 : 0xffad38; b.trail3 = makeTrail(col); }
 }
-function abortCountdown() { const f = G.flight; if (!f || f.released) return; f.abort('Bạn đã hủy đếm ngược'); }
+function abortCountdown() { const f = G.flight; if (!f || f.released) return; f.abort(T('Bạn đã hủy đếm ngược', 'You stopped the countdown')); }
 function endFlightToResult() {
   if (G.resultShown) return; G.resultShown = true; showResult(); setStep('result'); setFlying(false);
   $('#hud').hidden = false; $('#cast').hidden = true; $('#ctrls').hidden = false; $('#manual').hidden = true; $('#readout').hidden = true; paintCtrls();
@@ -125,13 +125,13 @@ function toConfig(step) {
   rebuildVehicle(); setStep(step);
 }
 /* ---------- flight-time controls ---------- */
-const CAMS = [['track', 'Theo dõi'], ['chase', 'Bám sát'], ['onboard', 'Gắn thân'], ['engines', 'Gầm động cơ'], ['pad', 'Bệ phóng']];
+const CAMS = [['track', T('Theo dõi', 'Tracking')], ['chase', T('Bám sát', 'Chase')], ['onboard', T('Gắn thân', 'Onboard')], ['engines', T('Gầm động cơ', 'Engines')], ['pad', T('Bệ phóng', 'Launch pad')]];
 const WARPS = [1, 2, 5, 10, 30];
 function buildCtrls() {
   const c = $('#ctrls'); c.innerHTML = '';
   const mk = (items, get, set) => { const g = el('div', 'seg'); items.forEach(([v, n]) => { const b = el('button', null, n); b.type = 'button'; b.onclick = () => { set(v); paint(); }; b.dataset.v = v; g.append(b); }); const paint = () => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(get()) === b.dataset.v)); paint(); g.paint = paint; return g; };
-  G.ctl = [mk(CAMS, () => G.camMode, v => { G.camMode = v; resetCam(); }), mk(WARPS.map(w => [w, '×' + w]), () => G.warpUser, v => { G.warpUser = +v; }), mk([['auto', 'Tự động'], ['booster', 'Booster'], ['upper', 'Tầng trên']], () => G.focus, v => { G.focus = v; resetCam(); })];
-  const res = el('div', 'seg'); const rb = el('button', null, 'Kết quả'); rb.type = 'button'; rb.onclick = () => endFlightToResult(); res.append(rb); G.resBtn = rb;
+  G.ctl = [mk(CAMS, () => G.camMode, v => { G.camMode = v; resetCam(); }), mk(WARPS.map(w => [w, '×' + w]), () => G.warpUser, v => { G.warpUser = +v; }), mk([['auto', T('Tự động', 'Auto')], ['booster', 'Booster'], ['upper', T('Tầng trên', 'Upper stage')]], () => G.focus, v => { G.focus = v; resetCam(); })];
+  const res = el('div', 'seg'); const rb = el('button', null, T('Kết quả', 'Results')); rb.type = 'button'; rb.onclick = () => endFlightToResult(); res.append(rb); G.resBtn = rb;
   G.ctl.forEach(g => c.append(g)); c.append(res);
 }
 function paintCtrls() { if (G.ctl) G.ctl.forEach(g => g.paint()); if (G.resBtn) G.resBtn.parentNode.hidden = !(G.flight && !G.resultShown && (G.flight.done || G.endT)); }
@@ -252,7 +252,7 @@ canvas.addEventListener('pointermove', ev => {
 /* ---------- static fire & gimbal test on the pad ---------- */
 function staticFire() {
   if (G.busy || G.flight) return; audioInit();
-  G.busy = 'static'; G.busyT = 0; G.staticMsg = 'Đang thử nổ tĩnh… tên lửa bị kẹp giữ trên bệ.'; G.staticLvl = '';
+  G.busy = 'static'; G.busyT = 0; G.staticMsg = T('Đang thử nổ tĩnh… tên lửa bị kẹp giữ trên bệ.', 'Static fire running… the rocket is held down on the pad.'); G.staticLvl = '';
   const st = G.veh.stages[0]; st.engines.forEach((e, i) => { e.cmd = 0.65; e.startAt = (e.ring === 'center' ? 0 : e.ring === 'outer' ? 0.6 + (i % 10) * 0.05 : 0.3); e.tried = false; if (!e.failed) e.state = 'off'; });
   /* watch from the pad perimeter: under the mount it is all fire and steam */
   const H = G.veh.height, m = SITEINFO[G.veh.V.site].mountH; controls.target.set(0, m + H * 0.3, 0); camera.position.set(H * 1.1, m * 0.6 + 6, H * 1.6);
@@ -267,7 +267,7 @@ function tickPadTests(dt) {
     for (const e of st.engines) {
       if (!e.tried && G.busyT >= e.startAt && !e.disabled && !e.failed) {
         e.tried = true; e.start();
-        if (Math.random() < 0.004 + 0.3 * Math.pow(1 - e.health, 2)) setTimeout(() => { if (e.running) { e.fail('static', 'Tự tắt khi thử nổ tĩnh — áp suất buồng thấp'); } }, 400 + Math.random() * 1600);
+        if (Math.random() < 0.004 + 0.3 * Math.pow(1 - e.health, 2)) setTimeout(() => { if (e.running) { e.fail('static', T('Tự tắt khi thử nổ tĩnh — áp suất buồng thấp', 'Shut down during the static fire — low chamber pressure')); } }, 400 + Math.random() * 1600);
       }
     }
     if (G.busyT > 5.5) st.engines.forEach(e => e.stop());
@@ -275,7 +275,7 @@ function tickPadTests(dt) {
       G.busy = null; G.staticDone = true; award('static');
       const bad = st.engines.filter(e => e.failed), weak = st.engines.filter(e => !e.failed && !e.disabled && e.health < 0.8);
       st.engines.forEach(e => { if (!e.disabled) e.tested = true; });
-      G.staticMsg = bad.length || weak.length ? `<b>${bad.length} động cơ tự tắt</b>${bad.length ? ' (' + bad.map(e => e.serial).join(', ') + ')' : ''}, ${weak.length} động cơ yếu. Thay mới hoặc loại khỏi chuyến bay.` : '<b>Tất cả động cơ đạt.</b> Lực đẩy và áp suất buồng đốt trong giới hạn.';
+      G.staticMsg = bad.length || weak.length ? T(`<b>${bad.length} động cơ tự tắt</b>${bad.length ? ' (' + bad.map(e => e.serial).join(', ') + ')' : ''}, ${weak.length} động cơ yếu. Thay mới hoặc loại khỏi chuyến bay.`, `<b>${bad.length} engine(s) shut down</b>${bad.length ? ' (' + bad.map(e => e.serial).join(', ') + ')' : ''}, ${weak.length} weak. Replace them or remove them from the flight.`) : T('<b>Tất cả động cơ đạt.</b> Lực đẩy và áp suất buồng đốt trong giới hạn.', '<b>All engines passed.</b> Thrust and chamber pressure are within limits.');
       G.staticLvl = bad.length ? 'crit' : weak.length ? 'warn' : '';
       planSoon(); refreshPanels();
     }
@@ -389,29 +389,29 @@ function handleFlightEvents(f) {
     const bv = b ? bodyView(b, f.t) : null, at = bv ? bv.center : V3();
     const crit = ['fail', 'rud', 'crash', 'miss', 'abort', 'splash', 'depleted'].includes(e.type) && !(e.type === 'splash' && G.cfg.recovery === 'expend');
     switch (e.type) {
-      case 'ignition': callout('KHỞI ĐỘNG ĐỘNG CƠ', e.msg); break;
-      case 'liftoff': callout('CẤT CÁNH', VEHICLES[G.cfg.vehicle].name); speak('Cất cánh'); if (SITE.starbase && curSite === 'starbase') SITE.starbase.qd.rotation.y = -1.3; break;
-      case 'maxq': callout('MAX-Q', 'Áp suất động lực học cực đại · ' + e.extra); break;
+      case 'ignition': callout(T('KHỞI ĐỘNG ĐỘNG CƠ', 'ENGINE START'), e.msg); break;
+      case 'liftoff': callout(T('CẤT CÁNH', 'LIFTOFF'), VEHICLES[G.cfg.vehicle].name); speak(T('Cất cánh', 'Liftoff')); if (SITE.starbase && curSite === 'starbase') SITE.starbase.qd.rotation.y = -1.3; break;
+      case 'maxq': callout('MAX-Q', T('Áp suất động lực học cực đại · ', 'Maximum dynamic pressure · ') + e.extra); break;
       case 'meco': callout('MECO', e.msg.replace(/^MECO — /, '')); break;
-      case 'hotstage': callout('HOT STAGING', 'Ship khởi động Raptor khi vẫn còn gắn với booster'); sparkBurst(at, 60, [1, 0.6, 0.3], 40); break;
-      case 'sep': callout('TÁCH TẦNG'); sfx('pop', at, 0.6); break;
-      case 'ses': callout('SES-1', 'MVac khởi động — vòi phun chân không đỏ rực dần'); break;
-      case 'fairing': toast('Tách vỏ chụp fairing — lộ ra chồng vệ tinh'); sfx('pop', at, 0.4); break;
-      case 'boostback': callout('BOOSTBACK', 'Booster đốt ngược về bãi phóng'); break;
-      case 'entry': callout('ENTRY BURN', '3 Merlin hãm tốc trước lớp khí quyển dày'); break;
+      case 'hotstage': callout('HOT STAGING', T('Ship khởi động Raptor khi vẫn còn gắn với booster', 'The Ship starts its Raptors while still attached to the booster')); sparkBurst(at, 60, [1, 0.6, 0.3], 40); break;
+      case 'sep': callout(T('TÁCH TẦNG', 'STAGE SEPARATION')); sfx('pop', at, 0.6); break;
+      case 'ses': callout('SES-1', T('MVac khởi động — vòi phun chân không đỏ rực dần', 'MVac started — its vacuum nozzle slowly glows red')); break;
+      case 'fairing': toast(T('Tách vỏ chụp fairing — lộ ra chồng vệ tinh', 'Fairing separated — the satellites come into view')); sfx('pop', at, 0.4); break;
+      case 'boostback': callout('BOOSTBACK', T('Booster đốt ngược về bãi phóng', 'The booster burns back to the launch site')); break;
+      case 'entry': callout('ENTRY BURN', T('3 Merlin hãm tốc trước lớp khí quyển dày', '3 Merlins slow down before the dense atmosphere')); break;
       case 'landing': callout('LANDING BURN', e.msg); if (G.cfg.manual && b) { G.manualUsed = true; G.man.thr = clamp(b.autoThr || 0.7, 0, 1); G.man.tilt = 0; f.manualIn = G.man; } break;
-      case 'catch': callout('ĐÃ BẮT ĐƯỢC BOOSTER!', 'Đũa Mechazilla kẹp vào chốt treo · lệch ' + fmt(Math.abs(e.extra.err), 1) + ' m'); sfx('clank', at, 1.2); G.chopClose = 0.01; b.outcomeT = f.t; break;
-      case 'landed': callout('HẠ CÁNH THÀNH CÔNG', e.msg); sfx('thud', at, 0.8); b.outcomeT = f.t; for (let i = 0; i < 60; i++) { const a = Math.random() * TAU, s = 6 + Math.random() * 14; smokeFX.emit(bv.pos.x, bv.pos.y + 1, bv.pos.z, Math.cos(a) * s, 1, Math.sin(a) * s, 6, 3, 2, 0.5, 0.8, 0.8, 0.8, 0, 0.6, 0.6); } break;
-      case 'miss': callout('TRƯỢT ĐŨA', e.msg); break;
-      case 'crash': if (b) { explosion(bv.pos, G.cfg.vehicle === 'starship' ? 2.4 : 1.2); sfx('explosion', bv.pos, 1.4); b.group.visible = false; b.outcomeT = f.t; } callout(b && b.id === 'upper' ? 'MẤT TẦNG TRÊN' : 'BOOSTER BỊ PHÁ HỦY', e.msg); break;
+      case 'catch': callout(T('ĐÃ BẮT ĐƯỢC BOOSTER!', 'BOOSTER CAUGHT!'), T('Đũa Mechazilla kẹp vào chốt treo · lệch ', 'The Mechazilla arms closed on the catch pins · off by ') + fmt(Math.abs(e.extra.err), 1) + ' m'); sfx('clank', at, 1.2); G.chopClose = 0.01; b.outcomeT = f.t; break;
+      case 'landed': callout(T('HẠ CÁNH THÀNH CÔNG', 'LANDING SUCCESSFUL'), e.msg); sfx('thud', at, 0.8); b.outcomeT = f.t; for (let i = 0; i < 60; i++) { const a = Math.random() * TAU, s = 6 + Math.random() * 14; smokeFX.emit(bv.pos.x, bv.pos.y + 1, bv.pos.z, Math.cos(a) * s, 1, Math.sin(a) * s, 6, 3, 2, 0.5, 0.8, 0.8, 0.8, 0, 0.6, 0.6); } break;
+      case 'miss': callout(T('TRƯỢT ĐŨA', 'MISSED THE ARMS'), e.msg); break;
+      case 'crash': if (b) { explosion(bv.pos, G.cfg.vehicle === 'starship' ? 2.4 : 1.2); sfx('explosion', bv.pos, 1.4); b.group.visible = false; b.outcomeT = f.t; } callout(b && b.id === 'upper' ? T('MẤT TẦNG TRÊN', 'UPPER STAGE LOST') : T('BOOSTER BỊ PHÁ HỦY', 'BOOSTER DESTROYED'), e.msg); break;
       case 'splash': if (b) { splash(bv.pos); sfx('splash', bv.pos, 1); b.group.visible = false; b.outcomeT = f.t; } toast(e.msg, G.cfg.recovery === 'expend' ? '' : 'crit'); break;
       case 'seco': callout('SECO', e.msg.replace(/^SECO — /, '')); break;
       case 'rud': if (e.extra && e.extra.view) { e.extra.view.plume.getWorldPosition(_p); explosion(_p, 0.25); sfx('explosion', _p, 0.5); } toast(e.msg, 'crit'); break;
       case 'fail': if (e.extra && e.extra.view) { e.extra.view.plume.getWorldPosition(_p); sparkBurst(_p, 30, [1, 0.4, 0.2], 20); } toast(e.msg, 'crit'); break;
-      case 'abort': callout('HỦY PHÓNG', e.msg); setTimeout(() => endFlightToResult(), 3500); break;
+      case 'abort': callout(T('HỦY PHÓNG', 'LAUNCH ABORTED'), e.msg); setTimeout(() => endFlightToResult(), 3500); break;
       default: if (e.msg && e.type !== 'tower') toast(e.msg, crit ? 'crit' : '');
     }
-    if (e.type === 'tower') toast('Đã vượt khỏi tháp');
+    if (e.type === 'tower') toast(T('Đã vượt khỏi tháp', 'Tower cleared'));
   }
 }
 /* sonic boom: a booster dropping through Mach 1 low over the coast is heard on the ground */
@@ -435,7 +435,7 @@ function tickManual(dt) {
   else m.tilt = approach(m.tilt, 0, dt * 5 * DEG);
 }
 function buildManualTouch() {
-  const box = el('div', 'btns'); [['KeyW', 'Ga +'], ['KeyS', 'Ga −'], ['KeyA', '◀'], ['KeyD', '▶']].forEach(([k, n]) => {
+  const box = el('div', 'btns'); [['KeyW', T('Ga +', 'Thrust +')], ['KeyS', T('Ga −', 'Thrust −')], ['KeyA', '◀'], ['KeyD', '▶']].forEach(([k, n]) => {
     const b = el('button', 'btn', n); b.type = 'button';
     b.onpointerdown = ev => { ev.preventDefault(); KEYS[k] = true; }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => { KEYS[k] = false; };
     box.append(b);
@@ -457,13 +457,13 @@ document.addEventListener('keydown', e => {
     else if (e.code === 'KeyT') { G.trails = !G.trails; f.bodies.forEach(b => { if (b.trail3) b.trail3.visible = G.trails; }); }
   } else if (/^Digit[1-4]$/.test(e.code)) setStep(['vehicle', 'engines', 'mission', 'launch'][+e.code.slice(5) - 1]);
 });
-function toggleFS() { const d = document, el2 = d.documentElement; try { if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d); else { const r = el2.requestFullscreen || el2.webkitRequestFullscreen; const p = r && r.call(el2); if (p && p.catch) p.catch(() => toast('Trình xem này chưa cho phép toàn màn hình')); } } catch (err) { toast('Trình xem này chưa cho phép toàn màn hình'); } }
+function toggleFS() { const d = document, el2 = d.documentElement; try { if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d); else { const r = el2.requestFullscreen || el2.webkitRequestFullscreen; const p = r && r.call(el2); if (p && p.catch) p.catch(() => toast(T('Trình xem này chưa cho phép toàn màn hình', 'This viewer does not allow full screen'))); } } catch (err) { toast(T('Trình xem này chưa cho phép toàn màn hình', 'This viewer does not allow full screen')); } }
 $('#fs').onclick = toggleFS;
 /* readout chips while configuring */
 function updateReadout() {
   const r = $('#readout'); if (G.flight || !G.veh) return;
   const specs = vehicleSpecs(), P = G.plan;
-  r.innerHTML = [['Tên lửa', VEHICLES[G.cfg.vehicle].name + ' ' + (VEHICLES[G.cfg.vehicle].blocks[G.cfg.block] || {}).name], specs[2] && ['Khối lượng', specs[2][1]], specs[5] && ['Đẩy / nặng', specs[5][1]], ['Quỹ đạo dự kiến', P && P.orbit ? fmt(P.orbit.peri / 1000) + ' × ' + fmt(Math.min(P.orbit.apo, 99999e3) / 1000) + ' km' : P && P.scrub ? 'Không cất cánh' : '…']]
+  r.innerHTML = [[T('Tên lửa', 'Rocket'), VEHICLES[G.cfg.vehicle].name + ' ' + (VEHICLES[G.cfg.vehicle].blocks[G.cfg.block] || {}).name], specs[2] && [T('Khối lượng', 'Mass'), specs[2][1]], specs[5] && [T('Đẩy / nặng', 'Thrust / weight'), specs[5][1]], [T('Quỹ đạo dự kiến', 'Planned orbit'), P && P.orbit ? fmt(P.orbit.peri / 1000) + ' × ' + fmt(Math.min(P.orbit.apo, 99999e3) / 1000) + ' km' : P && P.scrub ? T('Không cất cánh', 'No liftoff') : '…']]
     .filter(Boolean).map(([k, v]) => `<div class="chip"><span>${k}</span><strong>${v}</strong></div>`).join('');
 }
 /* ---------- main loop ---------- */
@@ -479,7 +479,7 @@ function frame(now) {
     if (G.cfg.manual && bo && bo.phase === 'landing') tickManual(dt);
     let acc = dt * G.warp, steps = 0;
     while (acc > 1e-6 && steps < 2000) { const h = Math.min(0.02, acc); f.step(h); acc -= h; steps++; }
-    if (f.t < 0) { const n = Math.ceil(-f.t); if (n !== G.lastCount && n <= 10) { G.lastCount = n; $('#countdown').hidden = false; $('#countdown').textContent = n; sfx(n <= 3 ? 'beep2' : 'beep'); if (n <= 10) speak(['', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười'][n]); } }
+    if (f.t < 0) { const n = Math.ceil(-f.t); if (n !== G.lastCount && n <= 10) { G.lastCount = n; $('#countdown').hidden = false; $('#countdown').textContent = n; sfx(n <= 3 ? 'beep2' : 'beep'); if (n <= 10) speak(T('không một hai ba bốn năm sáu bảy tám chín mười', 'zero one two three four five six seven eight nine ten').split(' ')[n]); } }
     else $('#countdown').hidden = true;
     /* pad hardware during the count: ship QD arm swings away, Falcon's strongback tilts back */
     if (curSite === 'starbase' && SITE.starbase) SITE.starbase.qd.rotation.y = -1.3 * smooth((f.t + 9) / 3);
@@ -519,6 +519,6 @@ function boot() {
   renderer.setAnimationLoop(frame);
 }
 try { boot(); } catch (err) {
-  $('#loading').hidden = false; $('#loading').innerHTML = '<div>LỖI KHỞI TẠO<small>' + String(err && err.message || err).replace(/</g, '&lt;') + '</small></div>';
+  $('#loading').hidden = false; $('#loading').innerHTML = T('<div>LỖI KHỞI TẠO<small>', '<div>START FAILED<small>') + String(err && err.message || err).replace(/</g, '&lt;') + '</small></div>';
   console.error(err);
 }

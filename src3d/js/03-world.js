@@ -1,10 +1,10 @@
 /* ================= world: sky, sun, ground on the real sphere, Earth from orbit, clouds, launch sites ================= */
 const EARTH_C = V3(0, -RE, 0); // Earth centre in the site-centred render frame (+x east, +y up, +z north)
 const TOD = {
-  day: {n: 'Ban ngày', el: 52, az: 140},
-  dawn: {n: 'Bình minh', el: 3, az: 98},
-  dusk: {n: 'Hoàng hôn', el: -3.5, az: 262},
-  night: {n: 'Ban đêm', el: -32, az: 300}
+  day: {n: T('Ban ngày', 'Day'), el: 52, az: 140},
+  dawn: {n: T('Bình minh', 'Dawn'), el: 3, az: 98},
+  dusk: {n: T('Hoàng hôn', 'Dusk'), el: -3.5, az: 262},
+  night: {n: T('Ban đêm', 'Night'), el: -32, az: 300}
 };
 const sunDir = V3(0, 1, 0), moonDir = V3(-0.4, 0.6, -0.5).normalize();
 function setSun(key) {

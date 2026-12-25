@@ -42,9 +42,9 @@ class Engine {
     this.heat = approach(this.heat, this.running ? this.thr : 0, dt / (this.running ? 22 : 50));
   }
   statusText() {
-    if (this.failed) return this.failMsg || 'Hỏng';
-    if (this.disabled) return 'Loại khỏi chuyến bay';
-    return {off: 'Tắt', startup: 'Đang khởi động', run: 'Đang cháy', shutdown: 'Đang tắt'}[this.state];
+    if (this.failed) return this.failMsg || T('Hỏng', 'Failed');
+    if (this.disabled) return T('Loại khỏi chuyến bay', 'Removed from this flight');
+    return {off: T('Tắt', 'Off'), startup: T('Đang khởi động', 'Starting'), run: T('Đang cháy', 'Running'), shutdown: T('Đang tắt', 'Shutting down')}[this.state];
   }
 }
 /* ---------- hardware geometry ---------- */

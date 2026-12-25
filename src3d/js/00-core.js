@@ -17,7 +17,7 @@ const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const wrapA = a => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
 const approach = (v, t, rate) => v < t ? Math.min(t, v + rate) : Math.max(t, v - rate);
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const fmt = (v, d = 0) => (+v).toLocaleString('vi-VN', {minimumFractionDigits: d, maximumFractionDigits: d});
+const fmt = (v, d = 0) => (+v).toLocaleString(T('vi-VN', 'en-US'), {minimumFractionDigits: d, maximumFractionDigits: d});
 const store = {
   get(k, d) { try { const v = localStorage.getItem('k20x.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('k20x.' + k, JSON.stringify(v)); } catch (e) {} }

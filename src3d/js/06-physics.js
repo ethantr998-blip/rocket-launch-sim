@@ -65,7 +65,7 @@ class Body {
       e.step(dt);
       if (e.thr > 0) { const fe = e.F(_A.p) * e.thr; F += fe; mdot += fe / (e.isp(_A.p) * G0); }
     }
-    if (st.prop <= 0 && F > 0) { st.prop = 0; for (const e of st.engines) e.stop(); F = 0; mdot = 0; f.event('depleted', this, 'Hết nhiên liệu — ' + st.name); }
+    if (st.prop <= 0 && F > 0) { st.prop = 0; for (const e of st.engines) e.stop(); F = 0; mdot = 0; f.event('depleted', this, T('Hết nhiên liệu — ', 'Out of propellant — ') + st.name); }
     this.F = F;
     /* attitude: rate-limited tracking of the guidance command */
     const err = wrapA(this.attCmd - this.att), maxAcc = 8 * DEG * (F > 0 || this.q > 2000 ? 1 : 0.5);
@@ -154,22 +154,22 @@ class Flight {
   countdown(dt) {
     const b = this.stack, R = this.rules, t = this.t, E = b.stage.engines;
     if (!this.started && t >= -R.startLead) {
-      this.started = true; this.event('ignition', b, this.veh.key === 'starship' ? 'Khởi động 33 Raptor' : 'Khởi động 9 Merlin');
+      this.started = true; this.event('ignition', b, this.veh.key === 'starship' ? T('Khởi động 33 Raptor', '33 Raptors starting') : T('Khởi động 9 Merlin', '9 Merlins starting'));
       /* staggered start: centre first, then rings, as on the real vehicles */
       E.forEach(e => { e.cmd = 1; e.startAt = -R.startLead + (e.ring === 'center' ? 0 : e.ring === 'inner' || e.ring === 'ring' ? 0.35 + (e.idx % 5) * 0.08 : 0.8 + (e.idx % 10) * 0.07); });
     }
     if (this.started) {
       for (const e of E) if (e.state === 'off' && !e.failed && !e.disabled && t >= e.startAt && !e.tried) {
         e.tried = true; e.start();
-        if (this.failures && this.rng() < 0.002 + 0.25 * Math.pow(1 - e.health, 2)) { e.fail('start', 'Không đạt áp suất buồng đốt khi khởi động'); this.event('fail', b, `${e.serial} hỏng khi khởi động`, e); }
+        if (this.failures && this.rng() < 0.002 + 0.25 * Math.pow(1 - e.health, 2)) { e.fail('start', T('Không đạt áp suất buồng đốt khi khởi động', 'No chamber pressure at start')); this.event('fail', b, T(`${e.serial} hỏng khi khởi động`, `${e.serial} failed at start`), e); }
       }
     }
     if (t >= 0) {
       const out = E.filter(e => e.failed || e.disabled).length, F = b.thrustMax(E.filter(e => e.running), P0) * 0.98, W = b.mass * G0;
-      if (out > R.abortOut && E.some(e => e.failed)) { this.abort(`Có ${out} động cơ không hoạt động — máy tính tự hủy phóng`); return; }
-      if (F < W * 1.08) { this.abort(`Lực đẩy chỉ ${fmt(F / W, 2)} lần trọng lượng — không thể rời bệ`); return; }
+      if (out > R.abortOut && E.some(e => e.failed)) { this.abort(T(`Có ${out} động cơ không hoạt động — máy tính tự hủy phóng`, `${out} engines are not running — the computer aborted the launch`)); return; }
+      if (F < W * 1.08) { this.abort(T(`Lực đẩy chỉ ${fmt(F / W, 2)} lần trọng lượng — không thể rời bệ`, `Thrust is only ${fmt(F / W, 2)} times the weight — cannot leave the pad`)); return; }
       this.released = true; b.fixed = false; b.phase = 'ascent'; b.tPhase = 0; b.rateLimit = 2 * DEG;
-      this.event('liftoff', b, 'Cất cánh!');
+      this.event('liftoff', b, T('Cất cánh!', 'Liftoff!'));
     }
   }
   abort(msg) {
@@ -187,9 +187,9 @@ class Flight {
       const lam = 0.00009 * (1 + 30 * Math.pow(1 - e.health, 2));
       if (this.rng() < lam * dt) {
         const rud = this.rng() < 0.2;
-        e.fail(rud ? 'rud' : 'shutdown', rud ? 'Nổ động cơ (RUD)' : 'Tự tắt — cảm biến báo bất thường');
+        e.fail(rud ? 'rud' : 'shutdown', rud ? T('Nổ động cơ (RUD)', 'Engine exploded (RUD)') : T('Tự tắt — cảm biến báo bất thường', 'Shut itself down — sensor out of range'));
         this.event(rud ? 'rud' : 'fail', b, `${e.serial}: ${e.failMsg}`, e);
-        if (rud) { const nb = b.stage.engines.filter(o => o !== e && o.running && Math.hypot(o.x - e.x, o.z - e.z) < 1.8); if (nb.length && this.rng() < 0.4) { const o = nb[0]; o.fail('collateral', 'Hư hại do động cơ bên cạnh nổ'); this.event('fail', b, `${o.serial}: hư hại lây`, o); } }
+        if (rud) { const nb = b.stage.engines.filter(o => o !== e && o.running && Math.hypot(o.x - e.x, o.z - e.z) < 1.8); if (nb.length && this.rng() < 0.4) { const o = nb[0]; o.fail('collateral', T('Hư hại do động cơ bên cạnh nổ', 'Damaged by the exploding engine next to it')); this.event('fail', b, T(`${o.serial}: hư hại lây`, `${o.serial}: damaged by its neighbour`), o); } }
       }
     }
   }
@@ -214,7 +214,7 @@ class Flight {
       if (t >= R.tVert + R.kickDur && t < R.tVert + R.kickDur + 6) cmd = lerp(kickA, cmd, (t - R.tVert - R.kickDur) / 6);
     }
     b.attCmd = cmd; b.rateLimit = 2.5 * DEG;
-    if (!this.has('tower', b) && b.h > 200 + SITEINFO[this.veh.V.site].mountH) this.event('tower', b, 'Đã vượt khỏi tháp');
+    if (!this.has('tower', b) && b.h > 200 + SITEINFO[this.veh.V.site].mountH) this.event('tower', b, T('Đã vượt khỏi tháp', 'Tower cleared'));
     /* throttle bucket around max-Q */
     const thr = b.q > R.qLim * 0.85 ? clamp(1 - (b.q - R.qLim * 0.85) / (R.qLim * 0.35), 0.62, 1) : 1;
     b.thrCmd = thr; for (const e of E) e.cmd = thr;
@@ -225,8 +225,8 @@ class Flight {
   beginStaging(b) {
     b.phase = 'stage'; b.tPhase = 0; this.tMeco = this.t;
     const st = b.stage, E = st.engines;
-    if (this.veh.key === 'starship') { E.filter(e => e.ring === 'outer').forEach(e => e.stop()); this.event('meco', b, 'MECO — tắt 20 động cơ vòng ngoài'); }
-    else { E.forEach(e => e.stop()); this.event('meco', b, 'MECO — tắt máy tầng 1'); }
+    if (this.veh.key === 'starship') { E.filter(e => e.ring === 'outer').forEach(e => e.stop()); this.event('meco', b, T('MECO — tắt 20 động cơ vòng ngoài', 'MECO — 20 outer engines off')); }
+    else { E.forEach(e => e.stop()); this.event('meco', b, T('MECO — tắt máy tầng 1', 'MECO — First stage engines off')); }
   }
   guideStaging(b, dt) {
     const tp = b.tPhase, st = b.stage, E = st.engines, upper = b.stages[1];
@@ -237,7 +237,7 @@ class Flight {
       E.filter(e => e.ring === 'center').forEach(e => { e.cmd = 0.4; });
       if (tp > 2.2 && !this.has('hotstage', b)) {
         upper.engines.forEach(e => { e.cmd = 1; e.start(); });
-        this.event('hotstage', b, 'Hot staging — Ship khởi động Raptor khi còn gắn với booster');
+        this.event('hotstage', b, T('Hot staging — Ship khởi động Raptor khi còn gắn với booster', 'Hot staging — the Ship starts its Raptors while still attached'));
       }
       if (tp > 2.2) for (const e of upper.engines) e.step(dt);
       if (tp > 4.2) this.separate(b, 2.5);
@@ -255,14 +255,14 @@ class Flight {
     b.v[0] -= ax * dv * 0.15; b.v[1] -= ay * dv * 0.15;
     b.phase = 'sep'; b.tPhase = 0; this.stack = null; this.booster = b; this.upper = ub;
     this.bodies.push(ub);
-    this.event('sep', b, this.veh.key === 'starship' ? 'Tách tầng — Ship bay tiếp' : 'Tách tầng');
+    this.event('sep', b, this.veh.key === 'starship' ? T('Tách tầng — Ship bay tiếp', 'Stage separation — the Ship flies on') : T('Tách tầng', 'Stage separation'));
     lower.anim.fins = 1;
   }
   /* closed-loop insertion: steer the vertical speed toward a "coast-to-target" profile, cut off at circular speed */
   guideOrbit(b, dt) {
     const t = this.t, H = RE + (this.cfg.orbitH || this.rules.orbitH), st = b.stage;
     if (b.phase === 'orbit' && !b.ignited) {
-      if (this.veh.key === 'falcon9') { st.engines.forEach(e => { e.cmd = 1; e.start(); }); this.event('ses', b, 'SES-1 — MVac khởi động'); }
+      if (this.veh.key === 'falcon9') { st.engines.forEach(e => { e.cmd = 1; e.start(); }); this.event('ses', b, T('SES-1 — MVac khởi động', 'SES-1 — MVac started')); }
       b.ignited = true;
     }
     const x = b.r[0], y = b.r[1], rr = Math.hypot(x, y), ux = x / rr, uy = y / rr, ex = uy, ey = -ux;
@@ -288,7 +288,7 @@ class Flight {
   seco(b, o) {
     b.seco = true; b.stage.engines.forEach(e => e.stop()); b.phase = 'coastOrbit'; b.tPhase = 0;
     const ok = o.peri > 120000;
-    this.event('seco', b, ok ? `SECO — vào quỹ đạo ${fmt(o.peri / 1000)} × ${fmt(o.apo / 1000)} km` : `SECO — quỹ đạo dưới chuẩn (cận điểm ${fmt(o.peri / 1000)} km)`, o);
+    this.event('seco', b, ok ? T(`SECO — vào quỹ đạo ${fmt(o.peri / 1000)} × ${fmt(o.apo / 1000)} km`, `SECO — In orbit, ${fmt(o.peri / 1000)} × ${fmt(o.apo / 1000)} km`) : T(`SECO — quỹ đạo dưới chuẩn (cận điểm ${fmt(o.peri / 1000)} km)`, `SECO — Orbit too low (perigee ${fmt(o.peri / 1000)} km)`), o);
     b.orbit = o; b.outcome = ok ? 'orbit' : 'suborbital';
   }
   jettisonFairing(b) {
@@ -302,7 +302,7 @@ class Flight {
       deb.debMesh = h;
       this.bodies.push(deb);
     });
-    this.event('fairing', b, 'Tách vỏ chụp (fairing)');
+    this.event('fairing', b, T('Tách vỏ chụp (fairing)', 'Fairing separation'));
   }
   /* returning booster: flip, boostback, coast with grid fins, entry burn, landing burn, catch / touchdown */
   guideReturn(b, dt) {
@@ -313,7 +313,7 @@ class Flight {
     const needBoost = rec === 'catch' || rec === 'rtls';
     if (b.phase === 'sep') {
       b.rateLimit = 2 * DEG; b.attCmd = Math.atan2(va[0], va[1]);
-      if (tp > (this.veh.key === 'starship' ? 1.5 : 4)) { b.phase = needBoost ? 'flip' : 'coast'; b.tPhase = 0; if (needBoost) this.event('flip', b, 'Booster lật đầu chuẩn bị boostback'); }
+      if (tp > (this.veh.key === 'starship' ? 1.5 : 4)) { b.phase = needBoost ? 'flip' : 'coast'; b.tPhase = 0; if (needBoost) this.event('flip', b, T('Booster lật đầu chuẩn bị boostback', 'Booster flips for the boostback burn')); }
       if (this.veh.key === 'starship') E.filter(e => e.ring === 'center').forEach(e => { e.cmd = 0.4; });
       return;
     }
@@ -324,7 +324,7 @@ class Flight {
       if (this.veh.key === 'starship' && tp > 1) st.engineSet('boost').forEach(e => { e.cmd = 0.6; e.start(); });
       if (Math.abs(wrapA(b.att - tgt)) < 8 * DEG && tp > 3) {
         b.phase = 'boostback'; b.tPhase = 0; st.engineSet(R.boostSet).forEach(e => { e.cmd = 1; e.start(); });
-        this.event('boostback', b, 'Boostback — đốt ngược về bãi phóng');
+        this.event('boostback', b, T('Boostback — đốt ngược về bãi phóng', 'Boostback — flying back to the launch site'));
       }
       return;
     }
@@ -336,7 +336,7 @@ class Flight {
       for (const e of st.engineSet(R.boostSet)) e.cmd = over < 25000 ? 0.45 : 1;
       if (over < (rec === 'catch' ? 300 : 150) || st.prop < minProp) {
         E.forEach(e => e.stop()); b.phase = 'coast'; b.tPhase = 0;
-        this.event('boostbackEnd', b, 'Kết thúc boostback · dự đoán chạm cách đích ' + fmt(Math.abs(over)) + ' m');
+        this.event('boostbackEnd', b, T('Kết thúc boostback · dự đoán chạm cách đích ', 'Boostback complete · predicted miss ') + fmt(Math.abs(over)) + ' m');
       }
       return;
     }
@@ -350,9 +350,9 @@ class Flight {
       b.latA = isNaN(this.target) && rec === 'asds' ? 0 : clamp(-err * 0.004, -aMax, aMax); st.anim.finAng = clamp(b.latA / Math.max(aMax, 0.1), -1, 1) * 0.3;
       const rv = b.vRel();
       if (R.entry && b.phase !== 'entry' && !this.has('entry', b) && b.h < (rec === 'rtls' ? 44000 : 62000) && rv.vy < 0 && rv.v > 950) {
-        b.phase = 'entry'; b.tPhase = 0; b.entryV = rv.v; st.engineSet('three').forEach(e => { e.cmd = 1; e.start(); }); this.event('entry', b, 'Entry burn — 3 động cơ giảm tốc trước khi vào khí quyển dày');
+        b.phase = 'entry'; b.tPhase = 0; b.entryV = rv.v; st.engineSet('three').forEach(e => { e.cmd = 1; e.start(); }); this.event('entry', b, T('Entry burn — 3 động cơ giảm tốc trước khi vào khí quyển dày', 'Entry burn — 3 engines slow down before the dense air'));
       }
-      if (b.phase === 'entry' && (rv.v < b.entryV * 0.55 + 220 || b.h < 30000 || b.tPhase > 22)) { E.forEach(e => e.stop()); b.phase = 'aero'; b.tPhase = 0; this.event('entryEnd', b, 'Kết thúc entry burn'); }
+      if (b.phase === 'entry' && (rv.v < b.entryV * 0.55 + 220 || b.h < 30000 || b.tPhase > 22)) { E.forEach(e => e.stop()); b.phase = 'aero'; b.tPhase = 0; this.event('entryEnd', b, T('Kết thúc entry burn', 'Entry burn complete')); }
       if (b.phase === 'aero') this.maybeLandingBurn(b);
       return;
     }
@@ -414,9 +414,9 @@ class Flight {
     const F3 = this.veh.key === 'starship' ? b.thrustMax(this.landingSet(b, 1), _A.p) : 0;
     if (this.veh.key === 'starship' && b.landSet === 0 && thr * Fmax < F3 * 0.8 && rv.v < 160) {
       b.landSet = 1; const keep = new Set(this.landingSet(b, 1)); set.forEach(x => { if (!keep.has(x)) x.stop(); }); set = this.landingSet(b, 1);
-      this.event('land3', b, 'Còn 3 Raptor trung tâm');
+      this.event('land3', b, T('Còn 3 Raptor trung tâm', 'Down to the 3 centre Raptors'));
     }
-    if (this.veh.key === 'falcon9' && hT < 260 && !this.has('legs', b)) { this.event('legs', b, 'Bung chân hạ cánh'); }
+    if (this.veh.key === 'falcon9' && hT < 260 && !this.has('legs', b)) { this.event('legs', b, T('Bung chân hạ cánh', 'Landing legs out')); }
     if (this.has('legs', b)) st.anim.legs = Math.min(1, st.anim.legs + dt / 2.2);
     /* the autopilot's answer is kept as the on-screen suggestion; in manual mode the player's stick drives the engines */
     b.autoThr = clamp(thr, 0, 1); b.autoTilt = Math.atan2(ax, aUp);
@@ -431,8 +431,8 @@ class Flight {
     const tilt = Math.abs(wrapA(b.att - b.upAngle()));
     if (Math.abs(rv.vy) < 3.5 && Math.abs(e) < 4.2 && Math.abs(rv.vx) < 2.5 && tilt < 6 * DEG) {
       b.stage.engines.forEach(x => x.stop()); b.fix(this.t, true); b.phase = 'caught'; b.outcome = 'caught';
-      this.event('catch', b, 'ĐÃ BẮT ĐƯỢC BOOSTER!', {err: e, vy: rv.vy});
-    } else if (!b.missed) { b.missed = true; this.event('miss', b, 'Trượt đũa! Lệch ' + fmt(Math.abs(e), 1) + ' m, rơi ' + fmt(Math.abs(rv.vy), 1) + ' m/s'); this.catchBase = 0; }
+      this.event('catch', b, T('ĐÃ BẮT ĐƯỢC BOOSTER!', 'BOOSTER CAUGHT!'), {err: e, vy: rv.vy});
+    } else if (!b.missed) { b.missed = true; this.event('miss', b, T('Trượt đũa! Lệch ', 'Missed the arms! Off by ') + fmt(Math.abs(e), 1) + T(' m, rơi ', ' m, sinking at ') + fmt(Math.abs(rv.vy), 1) + ' m/s'); this.catchBase = 0; }
   }
   checkGround(b) {
     if (b.deb) { if (b.h < 0) { b.alive = false; b.group.visible = false; } return; }
@@ -449,11 +449,11 @@ class Flight {
     const ocean = s > SITEINFO[this.veh.V.site].coast && !onDeck;
     if (b.phase === 'landing' && b.stage.anim.legs > 0.8 && Math.abs(rv.vy) < 4.2 && Math.abs(rv.vx) < 3 && tilt < 8 * DEG && !ocean) {
       b.fix(this.t, true); b.phase = 'landed'; b.outcome = 'landed';
-      this.event('landed', b, onDeck ? 'Hạ cánh thành công trên sà lan!' : 'Hạ cánh thành công tại LZ!', {err: s - this.landS(b), vy: rv.vy});
+      this.event('landed', b, onDeck ? T('Hạ cánh thành công trên sà lan!', 'Landed on the drone ship!') : T('Hạ cánh thành công tại LZ!', 'Landed at the landing zone!'), {err: s - this.landS(b), vy: rv.vy});
     } else {
       b.alive = ocean ? false : true; b.fix(this.t); b.phase = 'crashed'; b.outcome = ocean ? 'splash' : 'crash';
       if (b.id === 'upper' || b.id === 'stack') b.outcome = 'crash';
-      this.event(ocean ? 'splash' : 'crash', b, ocean ? (rec === 'expend' ? 'Booster rơi xuống biển (theo kế hoạch)' : 'Rơi xuống biển') : 'Va chạm mặt đất — nổ', {v: rv.v});
+      this.event(ocean ? 'splash' : 'crash', b, ocean ? (rec === 'expend' ? T('Booster rơi xuống biển (theo kế hoạch)', 'Booster fell into the sea (as planned)') : T('Rơi xuống biển', 'Fell into the sea')) : T('Va chạm mặt đất — nổ', 'Hit the ground and exploded'), {v: rv.v});
     }
   }
 }

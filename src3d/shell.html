@@ -1,4 +1,6 @@
-<title>Trạm Phóng K20</title>
+<title>Launch Pad K20 · 3D rocket launch simulator</title>
+<meta name="description" content="Launch Starship or Falcon 9 in 3D: check the engines, plan the orbit, bring the booster back. Runs in the browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1c3 3 3 7 3 9H5c0-2 0-6 3-9z' fill='%23ffad38'/%3E%3Cpath d='M6 11h4l-2 4z' fill='%23ff6159'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -185,48 +187,49 @@ kbd{font-family:var(--mono);font-size:10.5px;padding:1px 5px;border:1px solid rg
 
 <div id="app">
   <header class="top">
-    <div class="brand"><span class="mark" aria-hidden="true"></span><div><b>TRẠM PHÓNG K20</b><small>Mô phỏng phóng tên lửa thật · 3D</small></div></div>
-    <nav class="steps" id="steps" aria-label="Các bước">
-      <button type="button" data-step="vehicle"><i>1</i>Tên lửa</button>
-      <button type="button" data-step="engines"><i>2</i>Động cơ</button>
-      <button type="button" data-step="mission"><i>3</i>Nhiệm vụ</button>
-      <button type="button" data-step="launch"><i>4</i>Phóng</button>
+    <div class="brand"><span class="mark" aria-hidden="true"></span><div><b data-vi="TRẠM PHÓNG K20">LAUNCH PAD K20</b><small data-vi="Mô phỏng phóng tên lửa thật · 3D">Real rockets, simulated in 3D</small></div></div>
+    <nav class="steps" id="steps" aria-label="Steps" data-vi-label="Các bước">
+      <button type="button" data-step="vehicle"><i>1</i><span data-vi="Tên lửa">Rocket</span></button>
+      <button type="button" data-step="engines"><i>2</i><span data-vi="Động cơ">Engines</span></button>
+      <button type="button" data-step="mission"><i>3</i><span data-vi="Nhiệm vụ">Mission</span></button>
+      <button type="button" data-step="launch"><i>4</i><span data-vi="Phóng">Launch</span></button>
     </nav>
     <div class="tools">
-      <a class="icon-btn" id="classic" href="classic.html" title="Bản 2D tên lửa mô hình">Bản 2D</a>
-      <button type="button" class="icon-btn" id="gfx" aria-label="Chất lượng đồ họa"></button>
-      <button type="button" class="icon-btn" id="snd" aria-label="Bật/tắt âm thanh"></button>
-      <button type="button" class="icon-btn" id="fs" aria-label="Toàn màn hình" title="Toàn màn hình (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <a class="icon-btn" id="classic" href="classic.html" title="Bản 2D tên lửa mô hình" hidden>Bản 2D</a>
+      <button type="button" class="icon-btn" id="lang"></button>
+      <button type="button" class="icon-btn" id="gfx" aria-label="Graphics quality" data-vi-label="Chất lượng đồ họa"></button>
+      <button type="button" class="icon-btn" id="snd" aria-label="Sound on or off" data-vi-label="Bật/tắt âm thanh"></button>
+      <button type="button" class="icon-btn" id="fs" aria-label="Full screen" title="Full screen (F)" data-vi-label="Toàn màn hình" data-vi-title="Toàn màn hình (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
   </header>
   <main class="stage" id="stage">
-    <canvas id="gl" aria-label="Khung mô phỏng 3D"></canvas>
+    <canvas id="gl" aria-label="3D view of the simulation"></canvas>
     <div class="readout" id="readout"></div>
     <div class="hud" id="hud" hidden>
-      <div class="phase"><b id="hPhase">CHỜ PHÓNG</b><div id="hData"></div></div>
+      <div class="phase"><b id="hPhase" data-vi="CHỜ PHÓNG">WAITING</b><div id="hData"></div></div>
       <div class="callout" id="callout"></div>
       <div class="ctrls" id="ctrls"></div>
       <div class="cast" id="cast">
-        <div class="st st1"><canvas class="engmap" id="map1"></canvas><div class="nums"><div class="stname" id="n1">TẦNG 1</div><div class="tm"><div><span>TỐC ĐỘ</span><b id="v1">0</b><i>KM/H</i></div><div><span>ĐỘ CAO</span><b id="h1">0</b><i>KM</i></div></div><div class="prop"><span>LOX</span><div><i id="lox1"></i></div><span id="f1lab">CH4</span><div><i id="fuel1"></i></div></div><div class="state" id="s1"></div></div></div>
+        <div class="st st1"><canvas class="engmap" id="map1"></canvas><div class="nums"><div class="stname" id="n1" data-vi="TẦNG 1">STAGE 1</div><div class="tm"><div><span data-vi="TỐC ĐỘ">SPEED</span><b id="v1">0</b><i>KM/H</i></div><div><span data-vi="ĐỘ CAO">ALTITUDE</span><b id="h1">0</b><i>KM</i></div></div><div class="prop"><span>LOX</span><div><i id="lox1"></i></div><span id="f1lab">CH4</span><div><i id="fuel1"></i></div></div><div class="state" id="s1"></div></div></div>
         <div class="clock"><div id="tclock">T− 00:00:00</div><canvas id="tl"></canvas><small id="mname"></small></div>
-        <div class="st st2"><canvas class="engmap" id="map2"></canvas><div class="nums"><div class="stname" id="n2">TẦNG 2</div><div class="tm"><div><span>TỐC ĐỘ</span><b id="v2">0</b><i>KM/H</i></div><div><span>ĐỘ CAO</span><b id="h2">0</b><i>KM</i></div></div><div class="prop"><span>LOX</span><div><i id="lox2"></i></div><span id="f2lab">CH4</span><div><i id="fuel2"></i></div></div><div class="state" id="s2"></div></div></div>
+        <div class="st st2"><canvas class="engmap" id="map2"></canvas><div class="nums"><div class="stname" id="n2" data-vi="TẦNG 2">STAGE 2</div><div class="tm"><div><span data-vi="TỐC ĐỘ">SPEED</span><b id="v2">0</b><i>KM/H</i></div><div><span data-vi="ĐỘ CAO">ALTITUDE</span><b id="h2">0</b><i>KM</i></div></div><div class="prop"><span>LOX</span><div><i id="lox2"></i></div><span id="f2lab">CH4</span><div><i id="fuel2"></i></div></div><div class="state" id="s2"></div></div></div>
       </div>
       <div class="manual" id="manual" hidden>
-        <h4>LÁI TAY · HẠ CÁNH</h4>
-        <div class="mrow"><span>Lực đẩy</span><b id="mThr">0%</b></div>
+        <h4 data-vi="LÁI TAY · HẠ CÁNH">MANUAL LANDING</h4>
+        <div class="mrow"><span data-vi="Lực đẩy">Thrust</span><b id="mThr">0%</b></div>
         <div class="gauge"><i id="gThr"></i><u id="gThrAp"></u></div>
-        <div class="mrow"><span>Nghiêng</span><b id="mTilt">0°</b></div>
+        <div class="mrow"><span data-vi="Nghiêng">Tilt</span><b id="mTilt">0°</b></div>
         <div class="gauge"><i id="gTilt"></i><u id="gTiltAp"></u></div>
-        <div class="mrow"><span>V đứng</span><b id="mVy">0</b></div>
-        <div class="mrow"><span>Cao trên đích</span><b id="mH">0</b></div>
-        <div class="mrow"><span>Lệch ngang</span><b id="mDx">0</b></div>
-        <div class="note"><kbd>W</kbd>/<kbd>S</kbd> ga · <kbd>A</kbd>/<kbd>D</kbd> nghiêng · vạch xanh là gợi ý của máy lái</div>
+        <div class="mrow"><span data-vi="V đứng">Vertical speed</span><b id="mVy">0</b></div>
+        <div class="mrow"><span data-vi="Cao trên đích">Height above target</span><b id="mH">0</b></div>
+        <div class="mrow"><span data-vi="Lệch ngang">Sideways error</span><b id="mDx">0</b></div>
+        <div class="note" data-vi="&lt;kbd&gt;W&lt;/kbd&gt;/&lt;kbd&gt;S&lt;/kbd&gt; ga · &lt;kbd&gt;A&lt;/kbd&gt;/&lt;kbd&gt;D&lt;/kbd&gt; nghiêng · vạch xanh là gợi ý của máy lái"><kbd>W</kbd>/<kbd>S</kbd> thrust · <kbd>A</kbd>/<kbd>D</kbd> tilt · the blue mark is the autopilot's suggestion</div>
       </div>
     </div>
     <div class="countdown" id="countdown" hidden></div>
     <div class="toasts" id="toasts" aria-live="polite"></div>
     <div class="etip" id="etip" hidden></div>
-    <div id="loading"><div>ĐANG NẠP ĐỘNG CƠ ĐỒ HỌA 3D<small>Cần kết nối mạng lần đầu để tải thư viện Three.js</small></div></div>
+    <div id="loading"><div data-vi="ĐANG NẠP ĐỒ HỌA 3D&lt;small&gt;Cần kết nối mạng để tải thư viện Three.js. Nếu đợi lâu, hãy kiểm tra mạng hoặc trình chặn nội dung.&lt;/small&gt;">LOADING 3D GRAPHICS<small>Needs a network connection for the Three.js library. If this takes long, check your connection or content blocker.</small></div></div>
   </main>
   <aside class="panel" id="panel">
     <section data-panel="vehicle"></section>

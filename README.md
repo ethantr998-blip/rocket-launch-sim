@@ -1,55 +1,50 @@
-# Trạm Phóng K20
+# Launch Pad K20 · 3D rocket launch simulator
 
-Mô phỏng phóng tên lửa thật bằng 3D (WebGL / Three.js), chạy trực tiếp trong trình duyệt.
+Launch Starship or Falcon 9 from a 3D launch pad, reach orbit and bring the booster back. Runs in the browser with WebGL; English and Vietnamese.
 
-- **Starship** (Super Heavy + Ship), Block 2 với Raptor 2 hoặc Block 3 với Raptor 3. Phóng từ Starbase; booster quay về để tháp Mechazilla bắt bằng "đũa".
-- **Falcon 9** Block 5. Phóng từ LC-39A; tầng 1 hạ cánh trên sà lan giữa biển hoặc về bãi LZ.
+### [Play it in the browser](https://ethantr998-blip.github.io/rocket-launch-sim/)
 
-Mỗi động cơ được mô phỏng riêng, kể cả từng chiếc trong 33 Raptor của Super Heavy hay 9 Merlin của Falcon 9. Mỗi chiếc có serial, số lần bay, độ bền, ga, góc gimbal và luồng lửa riêng, có thể hỏng riêng.
+[![Starship lifts off, returns and is caught by the launch tower](docs/images/flight.webp)](https://ethantr998-blip.github.io/rocket-launch-sim/)
 
-## Chơi
+## What is simulated
 
-Mở `index.html` bằng Chrome, Edge hoặc Firefox. Lần đầu cần mạng để tải Three.js từ CDN.
+- **Every engine on its own:** all 33 Raptors of Super Heavy and 9 Merlins of Falcon 9 have a serial number, flight count, health, throttle, gimbal angle and flame. Each one can fail.
+- **The whole flight:** standard atmosphere, Max-Q, hot staging, boostback, entry and landing burn, orbit insertion. The booster lands on a drone ship, returns to the landing zone or is caught by the tower.
+- **A flight computer** that plans the trajectory for your payload, orbit and recovery before launch, and says when a mission cannot work.
+- **Pictures and sound:** atmospheric scattering, clouds, exhaust that expands in thin air, sound that arrives late over distance. The render resolution adapts to hold 30 frames per second on weaker computers.
 
-1. **Tên lửa**: chọn phương tiện và phiên bản. Với Falcon 9, chọn thêm số chuyến booster đã bay (càng nhiều chuyến, muội than càng dày).
-2. **Động cơ**: bấm vào từng động cơ để xem thông số. Thử nổ tĩnh để tìm động cơ yếu, rồi thay mới hoặc loại khỏi chuyến bay.
-3. **Nhiệm vụ**: chọn kiểu thu hồi, khối lượng hàng, quỹ đạo, giờ phóng, gió, mây và độ khó. Máy tính tự lập quỹ đạo và đặt sà lan.
-4. **Phóng**: chạy bảng GO/NO-GO rồi đếm ngược.
+## How to play
 
-Phím tắt:
+1. **Rocket:** choose vehicle and version.
+2. **Engines:** click an engine to inspect it. A static fire finds the weak ones, so you can replace them.
+3. **Mission:** choose recovery, payload, orbit, time of day and weather.
+4. **Launch:** get a GO from every station, then count down.
 
-| Phím | Tác dụng |
-|---|---|
-| `Space` | Phóng / tua nhanh |
-| `C` | Đổi camera |
-| `B` / `U` | Theo booster / theo tầng trên |
-| `W` `S` `A` `D` | Lái tay khi hạ cánh |
-| `T` | Bật/tắt vệt quỹ đạo |
-| `F` | Toàn màn hình |
-| `M` | Tắt/bật tiếng |
+| Key | Action |
+| :---: | :--- |
+| `Space` | launch, fast forward |
+| `C` | next camera |
+| `B` / `U` | follow booster / upper stage |
+| `W` `S` `A` `D` | manual landing |
+| `T` / `F` / `M` | trajectory lines, full screen, mute |
 
-Bản 2D tên lửa mô hình cũ nằm ở `classic.html`.
+## Source code
 
-## Mã nguồn
+`index.html` is assembled from the modules in `src3d/js`:
 
-`index.html` được ghép từ `src3d/`:
-
-```
-node src3d/build.mjs     # tạo index.html và dist/artifact.html
+```bash
+node src3d/build.mjs
 ```
 
-| File | Nội dung |
-|---|---|
-| `00-core.js` | Tiện ích, hằng số vật lý |
-| `01-render.js` | Renderer, bloom, khử răng cưa, tự hạ độ phân giải để giữ ≥ 30 FPS |
-| `02-textures.js` | Texture thủ tục: thép, gạch tản nhiệt lục giác, muội than, bê tông… |
-| `03-world.js` | Bầu trời tán xạ khí quyển, mặt đất trên Trái Đất cong, mây, Starbase, LC-39A, sà lan |
-| `04-engines.js` | Thông số và mô hình Raptor 2/3, RVac, Merlin 1D, MVac; plume shader |
-| `05-vehicles.js` | Kích thước, khối lượng, bố trí động cơ thật; dựng mô hình 3D |
-| `06-physics.js` | Khí quyển chuẩn, quỹ đạo, dẫn đường: Max-Q, hot staging, boostback, entry, landing, đỡ đũa, vào quỹ đạo |
-| `07-fx.js` | Hạt: hơi nước deluge, khói, vệt ngưng tụ, khí giãn nở lúc hoàng hôn, nổ, vapor cone |
-| `08-audio.js` | Âm thanh không gian: trễ theo khoảng cách (343 m/s), không khí loãng, sonic boom |
-| `09-ui.js` | Bảng cấu hình, HUD kiểu webcast, kết quả, nhiệm vụ |
-| `10-main.js` | Trạng thái game, camera, vòng lặp |
+| Module | Content |
+| :--- | :--- |
+| `00-core`, `00-a-i18n` | helpers, physical constants, language |
+| `01-render`, `02-textures`, `03-world` | renderer, procedural textures, sky, ground, launch sites |
+| `04-engines`, `05-vehicles` | engine data and flames, rocket geometry and masses |
+| `06-physics` | atmosphere, orbit, guidance, landing |
+| `07-fx`, `08-audio` | particles, spatial sound |
+| `09-ui`, `10-main` | panels, telemetry display, cameras, main loop |
 
-Thông số tham khảo từ trang của SpaceX và Wikipedia (Super Heavy, Starship, Falcon 9 Block 5, Raptor).
+Three.js is loaded from a CDN, so the first start needs a network connection. `classic.html` is the older 2D version in Vietnamese.
+
+Vehicle data comes from public SpaceX and Wikipedia pages. Built with AI assistance (Claude Code). A hobby project, not affiliated with SpaceX.

@@ -4,7 +4,7 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({canvas, antialias: false, logarithmicDepthBuffer: true, powerPreference: 'high-performance', stencil: false});
 } catch (e) {
-  $('#loading').innerHTML = '<div>TRÌNH DUYỆT KHÔNG HỖ TRỢ WEBGL<small>Hãy bật tăng tốc phần cứng hoặc thử Chrome / Edge / Firefox bản mới.</small></div>';
+  $('#loading').innerHTML = T('<div>TRÌNH DUYỆT KHÔNG HỖ TRỢ WEBGL<small>Hãy bật tăng tốc phần cứng hoặc thử Chrome / Edge / Firefox bản mới.</small></div>', '<div>THIS BROWSER HAS NO WEBGL<small>Switch on hardware acceleration or try a current Chrome, Edge or Firefox.</small></div>');
   throw e;
 }
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -19,8 +19,8 @@ camera.position.set(-160, 40, 220);
 
 /* quality tiers — "auto" keeps the high feature set and trades render resolution for frame rate */
 const QUAL = {
-  low: {name: 'THẤP', maxPR: 0.8, shadows: false, shadowSize: 1024, bloom: false, msaa: 0, fxaa: true, particles: 0.45, clouds: 0.5},
-  high: {name: 'CAO', maxPR: 1.5, shadows: true, shadowSize: 2048, bloom: true, msaa: 4, fxaa: false, particles: 1, clouds: 1},
+  low: {name: T('THẤP', 'LOW'), maxPR: 0.8, shadows: false, shadowSize: 1024, bloom: false, msaa: 0, fxaa: true, particles: 0.45, clouds: 0.5},
+  high: {name: T('CAO', 'HIGH'), maxPR: 1.5, shadows: true, shadowSize: 2048, bloom: true, msaa: 4, fxaa: false, particles: 1, clouds: 1},
   auto: {name: 'AUTO', maxPR: 1.25, shadows: true, shadowSize: 2048, bloom: true, msaa: 0, fxaa: true, particles: 1, clouds: 1}
 };
 let qKey = store.get('q', MOBILE ? 'low' : 'auto');
@@ -75,12 +75,12 @@ function applyQuality() {
 function paintGfx() {
   const b = $('#gfx');
   b.textContent = Q.name + ' · ' + Math.round(perf.fps) + ' fps';
-  b.title = 'Chất lượng đồ họa: ' + Q.name + ' · độ phân giải render ' + Math.round(pixelRatio * 100) + '%' + (featureDrop ? ' · đã tắt bớt hiệu ứng để giữ khung hình' : '');
+  b.title = T('Chất lượng đồ họa: ', 'Graphics quality: ') + Q.name + T(' · độ phân giải render ', ' · render resolution ') + Math.round(pixelRatio * 100) + '%' + (featureDrop ? T(' · đã tắt bớt hiệu ứng để giữ khung hình', ' · some effects are off to keep the frame rate') : '');
 }
 $('#gfx').onclick = () => {
   qKey = qKey === 'auto' ? 'high' : qKey === 'high' ? 'low' : 'auto';
   store.set('q', qKey); resScale = 1; featureDrop = 0; perf.cool = 3; applyQuality();
-  toast('Đồ họa: ' + ({auto: 'Tự động — giữ từ 30 FPS trở lên', high: 'Cao — MSAA 4×, bóng 2048', low: 'Thấp — tiết kiệm pin và máy yếu'})[qKey]);
+  toast(T('Đồ họa: ', 'Graphics: ') + ({auto: T('Tự động — giữ từ 30 FPS trở lên', 'Auto — keeps 30 FPS or more'), high: T('Cao — MSAA 4×, bóng 2048', 'High — MSAA 4×, 2048 shadows'), low: T('Thấp — tiết kiệm pin và máy yếu', 'Low — saves battery and weak hardware')})[qKey]);
 };
 /* dynamic resolution scaling: hold >= 30 fps by trading pixels first, effects second */
 function perfTick(raw) {
@@ -92,7 +92,7 @@ function perfTick(raw) {
   if (qKey !== 'auto' || perf.cool > 0) return;
   if (perf.ema > 37) {
     if (resScale > 0.55) { resScale = Math.max(0.5, resScale - 0.12); perf.cool = 1.5; perf.upHold = 12; resize(); }
-    else { perf.slowFor += raw; if (perf.slowFor > 4 && featureDrop < 2) { featureDrop++; perf.slowFor = 0; perf.cool = 3; applyQuality(); toast('Tự tắt bớt hiệu ứng để giữ khung hình'); } }
+    else { perf.slowFor += raw; if (perf.slowFor > 4 && featureDrop < 2) { featureDrop++; perf.slowFor = 0; perf.cool = 3; applyQuality(); toast(T('Tự tắt bớt hiệu ứng để giữ khung hình', 'Some effects were switched off to keep the frame rate')); } }
   } else {
     perf.slowFor = 0;
     if (perf.ema < 22 && resScale < 1 && perf.upHold <= 0) { resScale = Math.min(1, resScale + 0.1); perf.cool = 2.5; resize(); }
